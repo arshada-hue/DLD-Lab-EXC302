@@ -190,12 +190,47 @@
     }
 
     .led-bulb.on-red {
-      background: radial-gradient(circle at 35% 30%, #fecaca 0%, #ff2a2a 45%, #dc2626 85%, #991b1b 100%);
-      border-color: #fca5a5;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #ff4d4d 38%, #ef4444 75%, #b91c1c 100%) !important;
+      border-color: #fecaca !important;
       box-shadow:
-        0 0 8px #ff2a2a,
-        0 0 16px rgba(239, 68, 68, 0.85),
-        inset 0 1px 2px #ffffff;
+        0 0 6px #ffffff,
+        0 0 12px #ff2a2a,
+        0 0 22px rgba(239, 68, 68, 0.95),
+        inset 0 1px 2px #ffffff !important;
+      transform: scale(1.08);
+    }
+
+    /* On-board silkscreen experiment signal callout tags */
+    .board-pin-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1.1;
+      padding: 1px 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+      min-height: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .board-pin-tag.tag-out {
+      background: #fef08a;
+      color: #1e293b;
+      border: 1px solid #ca8a04;
+    }
+
+    .board-pin-tag.tag-in {
+      background: #bae6fd;
+      color: #0f172a;
+      border: 1px solid #0284c7;
+    }
+
+    .board-pin-tag.tag-empty {
+      visibility: hidden;
     }
 
     .led-bulb.led-green {
@@ -611,7 +646,10 @@
           <option value="exp2_universal">Exp 2: Universal Gates (7400 NAND &amp; 7402 NOR)</option>
           <option value="exp3_bin2gray">Exp 3A: 4-Bit Binary to Gray Converter (IC 7486)</option>
           <option value="exp3_gray2bin">Exp 3B: 4-Bit Gray to Binary Converter (IC 7486)</option>
-          <option value="exp4_adder">Exp 4: Half Adder &amp; Full Adder (7486 + 7408 + 7432)</option>
+          <option value="exp4a_half_adder">Exp 4A: Half Adder Circuit (IC 7486 + IC 7408)</option>
+          <option value="exp4b_full_adder">Exp 4B: Full Adder Circuit (7486 + 7408 + 7432)</option>
+          <option value="exp5a_half_subtractor">Exp 5A: Half Subtractor Circuit (7486 + 7404 + 7408)</option>
+          <option value="exp5b_full_subtractor">Exp 5B: Full Subtractor Circuit (7486 + 7404 + 7408 + 7432)</option>
           <option value="exp6_mux">Exp 6: 8:1 Multiplexer Logic Function (IC 74151)</option>
           <option value="exp7_sr_ff">Exp 7A: Clocked SR Flip-Flop (IC 7400 NAND)</option>
           <option value="exp7_jk_ff">Exp 7B: Dual JK Master-Slave Flip-Flop (IC 7476)</option>
@@ -1800,9 +1838,99 @@
      */
     const LAB_EXPERIMENTS = {
       exp1_gates: {
-        title: 'Exp 1: Basic Logic Gates (7408 AND, 7432 OR, 7404 NOT)',
-        description: 'Socket 1: IC 7408 (AND) | Socket 2: IC 7432 (OR) | Socket 3: IC 7404 (NOT). Toggle I/P0 (A) and I/P1 (B). Outputs: O/P0 = A·B, O/P1 = A+B, O/P2 = Ā.',
+        title: 'Exp 1: Basic Logic Gates — Separated (7408 AND, 7432 OR, 7404 NOT)',
+        description: 'Each gate has dedicated switches & LED: AND (7408) = I/P0, I/P1 → O/P0 | OR (7432) = I/P2, I/P3 → O/P1 | NOT (7404) = I/P4 → O/P2.',
         sockets: { 0: '7408', 1: '7432', 2: '7404' },
+        pinTags: {
+          in: { 0: 'AND A', 1: 'AND B', 2: 'OR A', 3: 'OR B', 4: 'NOT A' },
+          out: { 0: 'AND Y', 1: 'OR Y', 2: 'NOT Y' }
+        },
+        wires: [
+          ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
+          ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
+          ['VCC_2', 'S2_P20', '#ef4444'], ['GND_2', 'S2_P7', '#1e293b'],
+          // Separate AND Gate (IC 7408 in Socket 1)
+          ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#eab308'], ['S0_P3', 'OP_0', '#22c55e'],
+          // Separate OR Gate (IC 7432 in Socket 2)
+          ['IP_2', 'S1_P1', '#3b82f6'], ['IP_3', 'S1_P2', '#3b82f6'], ['S1_P3', 'OP_1', '#22c55e'],
+          // Separate NOT Gate (IC 7404 in Socket 3)
+          ['IP_4', 'S2_P1', '#ef4444'], ['S2_P2', 'OP_2', '#22c55e']
+        ],
+        truthTable: {
+          mode: 'combinational',
+          inputs: [
+            { label: 'NOT A (I/P4)', bit: 4 },
+            { label: 'OR B (I/P3)', bit: 3 },
+            { label: 'OR A (I/P2)', bit: 2 },
+            { label: 'AND B (I/P1)', bit: 1 },
+            { label: 'AND A (I/P0)', bit: 0 }
+          ],
+          outputs: [
+            { label: 'NOT (O/P2)', bit: 2 },
+            { label: 'OR (O/P1)', bit: 1 },
+            { label: 'AND (O/P0)', bit: 0 }
+          ],
+          rows: [
+            { in: [0, 0, 0, 0, 0], out: [1, 0, 0], remark: 'AND(0,0)=0 | OR(0,0)=0 | NOT(0)=1' },
+            { in: [0, 0, 0, 0, 1], out: [1, 0, 0], remark: 'AND(1,0)=0' },
+            { in: [0, 0, 0, 1, 0], out: [1, 0, 0], remark: 'AND(0,1)=0' },
+            { in: [0, 0, 0, 1, 1], out: [1, 0, 1], remark: 'AND(1,1)=1 (O/P0 ON)' },
+            { in: [0, 0, 1, 0, 0], out: [1, 1, 0], remark: 'OR(1,0)=1 (O/P1 ON)' },
+            { in: [0, 1, 0, 0, 0], out: [1, 1, 0], remark: 'OR(0,1)=1 (O/P1 ON)' },
+            { in: [0, 1, 1, 0, 0], out: [1, 1, 0], remark: 'OR(1,1)=1 (O/P1 ON)' },
+            { in: [1, 0, 0, 0, 0], out: [0, 0, 0], remark: 'NOT(1)=0 (O/P2 OFF)' },
+            { in: [1, 1, 1, 1, 1], out: [0, 1, 1], remark: 'All Switches HIGH' }
+          ]
+        }
+      },
+      exp2_universal: {
+        title: 'Exp 2: Universal Gates — Separated (IC 7400 NAND & IC 7402 NOR)',
+        description: 'Each gate has dedicated switches & LED: NAND (7400) = I/P0, I/P1 → O/P0 | NOR (7402) = I/P2, I/P3 → O/P1.',
+        sockets: { 0: '7400', 1: '7402' },
+        pinTags: {
+          in: { 0: 'NAND A', 1: 'NAND B', 2: 'NOR A', 3: 'NOR B' },
+          out: { 0: 'NAND Y', 1: 'NOR Y' }
+        },
+        wires: [
+          ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
+          ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
+          // Separate NAND Gate (IC 7400 in Socket 1)
+          ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#eab308'], ['S0_P3', 'OP_0', '#22c55e'],
+          // Separate NOR Gate (IC 7402 in Socket 2: Pin 2=A, Pin 3=B, Pin 1=Y)
+          ['IP_2', 'S1_P2', '#3b82f6'], ['IP_3', 'S1_P3', '#3b82f6'], ['S1_P1', 'OP_1', '#22c55e']
+        ],
+        truthTable: {
+          mode: 'combinational',
+          inputs: [
+            { label: 'NOR B (I/P3)', bit: 3 },
+            { label: 'NOR A (I/P2)', bit: 2 },
+            { label: 'NAND B (I/P1)', bit: 1 },
+            { label: 'NAND A (I/P0)', bit: 0 }
+          ],
+          outputs: [
+            { label: 'NOR (O/P1)', bit: 1 },
+            { label: 'NAND (O/P0)', bit: 0 }
+          ],
+          rows: [
+            { in: [0, 0, 0, 0], out: [1, 1], remark: 'NAND(0,0)=1 | NOR(0,0)=1' },
+            { in: [0, 0, 0, 1], out: [1, 1], remark: 'NAND(1,0)=1' },
+            { in: [0, 0, 1, 0], out: [1, 1], remark: 'NAND(0,1)=1' },
+            { in: [0, 0, 1, 1], out: [1, 0], remark: 'NAND(1,1)=0 (O/P0 OFF)' },
+            { in: [0, 1, 0, 0], out: [0, 1], remark: 'NOR(1,0)=0 (O/P1 OFF)' },
+            { in: [1, 0, 0, 0], out: [0, 1], remark: 'NOR(0,1)=0 (O/P1 OFF)' },
+            { in: [1, 1, 0, 0], out: [0, 1], remark: 'NOR(1,1)=0 (O/P1 OFF)' },
+            { in: [1, 1, 1, 1], out: [0, 0], remark: 'All Switches HIGH -> Both OFF' }
+          ]
+        }
+      },
+      exp3_bin2gray: {
+        title: 'Exp 3A: 4-Bit Binary to Gray Code Converter (IC 7486)',
+        description: 'Wired per Lab Manual Fig 7.2: Inputs B3..B0 on I/P3..I/P0. Outputs G3..G0 on O/P3..O/P0 (G3=B3, G2=B3⊕B2, G1=B2⊕B1, G0=B1⊕B0).',
+        sockets: { 0: '7486' },
+        pinTags: {
+          in: { 3: 'B3', 2: 'B2', 1: 'B1', 0: 'B0' },
+          out: { 3: 'G3', 2: 'G2', 1: 'G1', 0: 'G0' }
+        },
         wires: [
           ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
           ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
@@ -1894,6 +2022,10 @@
         title: 'Exp 3B: 4-Bit Gray to Binary Code Converter (IC 7486)',
         description: 'Wired per Lab Manual Fig 7.5: Inputs G3..G0 on I/P3..I/P0. Outputs B3..B0 on O/P3..O/P0 (B3=G3, B2=B3⊕G2, B1=B2⊕G1, B0=B1⊕G0).',
         sockets: { 0: '7486' },
+        pinTags: {
+          in: { 3: 'G3', 2: 'G2', 1: 'G1', 0: 'G0' },
+          out: { 3: 'B3', 2: 'B2', 1: 'B1', 0: 'B0' }
+        },
         wires: [
           ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
           ['IP_3', 'OP_3', '#22c55e'],
@@ -1926,16 +2058,56 @@
           })
         }
       },
-      exp4_adder: {
-        title: 'Exp 4: Full Adder Circuit (IC 7486 XOR + IC 7408 AND + IC 7432 OR)',
-        description: 'Wired per Lab Manual Fig 3.4: Inputs A=I/P0, B=I/P1, Cin=I/P2. Outputs: Sum (S) on O/P0, Carry Out (Cout) on O/P1.',
+      exp4a_half_adder: {
+        title: 'Exp 4A: Half Adder Circuit (IC 7486 XOR + IC 7408 AND)',
+        description: 'Wired per EXL302 Lab 4 Fig 3.2: Inputs A=I/P0, B=I/P1. Outputs: SUM (A⊕B) on O/P0 (7486 Pin 3), CARRY (A·B) on O/P1 (7408 Pin 3).',
+        sockets: { 0: '7486', 1: '7408' },
+        pinTags: {
+          in: { 1: 'B', 0: 'A' },
+          out: { 1: 'CARRY', 0: 'SUM' }
+        },
+        wires: [
+          ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
+          ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
+          // SUM = A XOR B (IC 7486 Socket 1: Pin 1=A, Pin 2=B, Pin 3=SUM)
+          ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#3b82f6'], ['S0_P3', 'OP_0', '#22c55e'],
+          // CARRY = A AND B (IC 7408 Socket 2: Pin 1=A, Pin 2=B, Pin 3=CARRY)
+          ['IP_0', 'S1_P1', '#eab308'], ['IP_1', 'S1_P2', '#3b82f6'], ['S1_P3', 'OP_1', '#22c55e']
+        ],
+        truthTable: {
+          mode: 'combinational',
+          inputs: [
+            { label: 'B (I/P1)', bit: 1 },
+            { label: 'A (I/P0)', bit: 0 }
+          ],
+          outputs: [
+            { label: 'CARRY (O/P1)', bit: 1 },
+            { label: 'SUM (O/P0)', bit: 0 }
+          ],
+          rows: [
+            { in: [0, 0], out: [0, 0], remark: '0 + 0 = 0 (Carry 0)' },
+            { in: [0, 1], out: [0, 1], remark: '1 + 0 = 1 (Carry 0)' },
+            { in: [1, 0], out: [0, 1], remark: '0 + 1 = 1 (Carry 0)' },
+            { in: [1, 1], out: [1, 0], remark: '1 + 1 = 0 (Carry 1)' }
+          ]
+        }
+      },
+      exp4b_full_adder: {
+        title: 'Exp 4B: Full Adder Circuit (IC 7486 XOR + IC 7408 AND + IC 7432 OR)',
+        description: 'Wired per EXL302 Lab 4 Fig 3.4: Inputs A=I/P0, B=I/P1, Cin=I/P2. Outputs: SUM (A⊕B⊕Cin) on O/P0, COUT (AB + Cin(A⊕B)) on O/P1.',
         sockets: { 0: '7486', 1: '7408', 2: '7432' },
+        pinTags: {
+          in: { 2: 'Cin', 1: 'B', 0: 'A' },
+          out: { 1: 'COUT', 0: 'SUM' }
+        },
         wires: [
           ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
           ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
           ['VCC_2', 'S2_P20', '#ef4444'], ['GND_2', 'S2_P7', '#1e293b'],
+          // XOR1 (A⊕B) -> XOR2 with Cin -> SUM on O/P0
           ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#3b82f6'],
           ['S0_P3', 'S0_P4', '#eab308'], ['IP_2', 'S0_P5', '#3b82f6'], ['S0_P6', 'OP_0', '#22c55e'],
+          // AND1 (A·B) & AND2 ((A⊕B)·Cin) -> OR1 -> COUT on O/P1
           ['IP_0', 'S1_P1', '#eab308'], ['IP_1', 'S1_P2', '#3b82f6'],
           ['S0_P3', 'S1_P4', '#eab308'], ['IP_2', 'S1_P5', '#3b82f6'],
           ['S1_P6', 'S2_P1', '#3b82f6'], ['S1_P3', 'S2_P2', '#eab308'], ['S2_P3', 'OP_1', '#22c55e']
@@ -1948,8 +2120,8 @@
             { label: 'A (I/P0)', bit: 0 }
           ],
           outputs: [
-            { label: 'Cout (O/P1)', bit: 1 },
-            { label: 'Sum (O/P0)', bit: 0 }
+            { label: 'COUT (O/P1)', bit: 1 },
+            { label: 'SUM (O/P0)', bit: 0 }
           ],
           rows: Array.from({ length: 8 }, (_, n) => {
             const cin = (n >> 2) & 1;
@@ -1959,7 +2131,97 @@
             return {
               in: [cin, b, a],
               out: [(total >> 1) & 1, total & 1],
-              remark: `${a}+${b}+${cin} = ${total}`
+              remark: `${a} + ${b} + ${cin} = ${total}`
+            };
+          })
+        }
+      },
+      exp5a_half_subtractor: {
+        title: 'Exp 5A: Half Subtractor Circuit (IC 7486 XOR + IC 7404 NOT + IC 7408 AND)',
+        description: 'Wired per EXL302 Lab 5: Inputs A=I/P0 (Minuend), B=I/P1 (Subtrahend). Outputs: DIFF (A⊕B) on O/P0, BORROW (Ā·B) on O/P1.',
+        sockets: { 0: '7486', 1: '7404', 2: '7408' },
+        pinTags: {
+          in: { 1: 'B (Sub)', 0: 'A (Min)' },
+          out: { 1: 'BORROW', 0: 'DIFF' }
+        },
+        wires: [
+          ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
+          ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
+          ['VCC_2', 'S2_P20', '#ef4444'], ['GND_2', 'S2_P7', '#1e293b'],
+          // DIFF = A XOR B (IC 7486 Socket 1: Pin 1=A, Pin 2=B, Pin 3=DIFF -> O/P0)
+          ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#3b82f6'], ['S0_P3', 'OP_0', '#22c55e'],
+          // NOT A (IC 7404 Socket 2: Pin 1=A, Pin 2=A') -> AND (IC 7408 Socket 3: Pin 1=A', Pin 2=B, Pin 3=BORROW -> O/P1)
+          ['IP_0', 'S1_P1', '#eab308'], ['S1_P2', 'S2_P1', '#eab308'],
+          ['IP_1', 'S2_P2', '#3b82f6'], ['S2_P3', 'OP_1', '#22c55e']
+        ],
+        truthTable: {
+          mode: 'combinational',
+          inputs: [
+            { label: 'B (I/P1)', bit: 1 },
+            { label: 'A (I/P0)', bit: 0 }
+          ],
+          outputs: [
+            { label: 'BORROW (O/P1)', bit: 1 },
+            { label: 'DIFF (O/P0)', bit: 0 }
+          ],
+          rows: [
+            { in: [0, 0], out: [0, 0], remark: '0 - 0 = Diff 0, Borrow 0' },
+            { in: [0, 1], out: [0, 1], remark: '1 - 0 = Diff 1, Borrow 0' },
+            { in: [1, 0], out: [1, 1], remark: '0 - 1 = Diff 1, Borrow 1' },
+            { in: [1, 1], out: [0, 0], remark: '1 - 1 = Diff 0, Borrow 0' }
+          ]
+        }
+      },
+      exp5b_full_subtractor: {
+        title: 'Exp 5B: Full Subtractor Circuit (7486 XOR + 7404 NOT + 7408 AND + 7432 OR)',
+        description: 'Wired per EXL302 Lab 5: Inputs A=I/P0, B=I/P1, Bin=I/P2. Outputs: DIFF (A⊕B⊕Bin) on O/P0, BOUT (Ā·B + (A⊕B)̄·Bin) on O/P1.',
+        sockets: { 0: '7486', 1: '7404', 2: '7408', 3: '7432' },
+        pinTags: {
+          in: { 2: 'Bin', 1: 'B', 0: 'A' },
+          out: { 1: 'BOUT', 0: 'DIFF' }
+        },
+        wires: [
+          ['VCC_0', 'S0_P20', '#ef4444'], ['GND_0', 'S0_P7', '#1e293b'],
+          ['VCC_1', 'S1_P20', '#ef4444'], ['GND_1', 'S1_P7', '#1e293b'],
+          ['VCC_2', 'S2_P20', '#ef4444'], ['GND_2', 'S2_P7', '#1e293b'],
+          ['VCC_3', 'S3_P20', '#ef4444'], ['GND_3', 'S3_P7', '#1e293b'],
+          // Gate 1 XOR (7486): Pin 1=A, Pin 2=B, Pin 3=(A⊕B) -> 7486 Pin 4 & 7404 Pin 3
+          ['IP_0', 'S0_P1', '#eab308'], ['IP_1', 'S0_P2', '#3b82f6'],
+          ['S0_P3', 'S0_P4', '#eab308'], ['S0_P3', 'S1_P3', '#eab308'],
+          // Gate 2 XOR (7486): Pin 4=(A⊕B), Pin 5=Bin, Pin 6=DIFF -> O/P0
+          ['IP_2', 'S0_P5', '#3b82f6'], ['S0_P6', 'OP_0', '#22c55e'],
+          // NOT 1 (7404): Pin 1=A, Pin 2=A' -> AND 1 (7408 Pin 1)
+          ['IP_0', 'S1_P1', '#eab308'], ['S1_P2', 'S2_P1', '#eab308'],
+          // AND 1 (7408): Pin 1=A', Pin 2=B, Pin 3=(A'·B) -> OR 1 (7432 Pin 1)
+          ['IP_1', 'S2_P2', '#3b82f6'], ['S2_P3', 'S3_P1', '#3b82f6'],
+          // NOT 2 (7404): Pin 3=(A⊕B), Pin 4=(A⊕B)' -> AND 2 (7408 Pin 4)
+          ['S1_P4', 'S2_P4', '#eab308'],
+          // AND 2 (7408): Pin 4=(A⊕B)', Pin 5=Bin, Pin 6=((A⊕B)'·Bin) -> OR 1 (7432 Pin 2)
+          ['IP_2', 'S2_P5', '#3b82f6'], ['S2_P6', 'S3_P2', '#eab308'],
+          // OR 1 (7432): Pin 1=(A'·B), Pin 2=((A⊕B)'·Bin), Pin 3=BOUT -> O/P1
+          ['S3_P3', 'OP_1', '#22c55e']
+        ],
+        truthTable: {
+          mode: 'combinational',
+          inputs: [
+            { label: 'Bin (I/P2)', bit: 2 },
+            { label: 'B (I/P1)', bit: 1 },
+            { label: 'A (I/P0)', bit: 0 }
+          ],
+          outputs: [
+            { label: 'BOUT (O/P1)', bit: 1 },
+            { label: 'DIFF (O/P0)', bit: 0 }
+          ],
+          rows: Array.from({ length: 8 }, (_, n) => {
+            const bin = (n >> 2) & 1;
+            const b = (n >> 1) & 1;
+            const a = n & 1;
+            const diff = a ^ b ^ bin;
+            const bout = ((!a & b) | (!(a ^ b) & bin)) ? 1 : 0;
+            return {
+              in: [bin, b, a],
+              out: [bout, diff],
+              remark: `${a} - ${b} - ${bin} => Diff=${diff}, Bout=${bout}`
             };
           })
         }
@@ -2247,6 +2509,7 @@
           const ledWrap = document.createElement('div');
           ledWrap.className = 'flex flex-col items-center gap-0.5';
           ledWrap.innerHTML = `
+            <span id="op-tag-${i}" class="board-pin-tag tag-out tag-empty">—</span>
             <div id="op-led-${i}" class="led-bulb"></div>
             <span class="silk-text text-[9px]">${i}</span>
           `;
@@ -2346,13 +2609,14 @@
           inLedsRow.appendChild(ledWrap);
 
           const swWrap = document.createElement('div');
-          swWrap.className = 'flex flex-col items-center gap-1';
+          swWrap.className = 'flex flex-col items-center gap-0.5';
           swWrap.innerHTML = `
             <div id="ip-sw-${i}" data-input-bit="${i}" class="toggle-switch" title="Toggle Input I/P${i}">
               <div class="hex-nut"></div>
               <div class="bat-lever"></div>
             </div>
             <span class="silk-text text-[8.5px]">I/P${i}</span>
+            <span id="ip-tag-${i}" class="board-pin-tag tag-in tag-empty">—</span>
           `;
           inSwitchesRow.appendChild(swWrap);
         }
@@ -2752,6 +3016,7 @@
           if (this.engine.wires.length > 0) this.sound.playWireUnplug();
           this.cancelPendingWire();
           this.engine.clearWires();
+          this.updateBoardPinTags(null);
           this.setBanner('All patch cords cleared.');
         });
 
@@ -3533,10 +3798,16 @@
 
         for (let i = 0; i < 16; i++) {
           const opLed = document.getElementById(`op-led-${i}`);
-          if (opLed) opLed.classList.toggle('on-red', this.engine.outputs[i] === 1);
+          if (opLed) {
+            const isOutHigh = Boolean(this.engine.powerOn && this.engine.outputs[i] === 1);
+            opLed.classList.toggle('on-red', isOutHigh);
+          }
 
           const ipLed = document.getElementById(`ip-led-${i}`);
-          if (ipLed) ipLed.classList.toggle('on-red', this.engine.powerOn && this.engine.inputs[i] === 1);
+          if (ipLed) {
+            const isInHigh = Boolean(this.engine.powerOn && this.engine.inputs[i] === 1);
+            ipLed.classList.toggle('on-red', isInHigh);
+          }
 
           const swEl = document.getElementById(`ip-sw-${i}`);
           if (swEl) swEl.classList.toggle('is-high', this.engine.inputs[i] === 1);
@@ -3634,86 +3905,36 @@
 
         this.engine.setPower(true);
         this.sound.playWirePlug();
+        this.updateBoardPinTags(exp.pinTags || null);
         this.renderTruthTable();
         this.setBanner(`<strong class="text-emerald-300">${exp.title}:</strong> ${exp.description}`);
       }
 
-      showPinoutModal(icId, socketIdx) {
-        const spec = IC_LIBRARY[icId];
-        if (!spec) return;
-        const modal = document.getElementById('pinout-modal');
-        document.getElementById('pinout-modal-title').textContent = `Socket ${socketIdx + 1}: ${spec.name}`;
-        const body = document.getElementById('pinout-modal-body');
-        const half = spec.pinCount / 2;
-        let rowsHtml = `<div class="text-[10px] text-amber-300 mb-1.5">VCC = IC Pin ${spec.vccPin} (ZIF ${spec.vccPin <= half ? spec.vccPin : 21 - (spec.vccPin - half)}) | GND = IC Pin ${spec.gndPin} (ZIF ${spec.gndPin <= half ? spec.gndPin : 21 - (spec.gndPin - half)})</div>`;
-        for (let i = 1; i <= half; i++) {
-          const rightIcPin = spec.pinCount + 1 - i;
-          const rightZif = 21 - (rightIcPin - half);
-          rowsHtml += `
-            <div class="flex justify-between border-b border-slate-800 py-0.5">
-              <span>ZIF ${String(i).padStart(2, '0')} [Pin ${i}]: <strong class="text-sky-300">${spec.pinNames[i]}</strong></span>
-              <span><strong class="text-emerald-300">${spec.pinNames[rightIcPin]}</strong> :[Pin ${rightIcPin}] ZIF ${rightZif}</span>
-            </div>
-          `;
-        }
-        body.innerHTML = rowsHtml;
-        modal.classList.remove('hidden');
-      }
+      updateBoardPinTags(pinTags) {
+        for (let i = 0; i < 16; i++) {
+          const outTag = document.getElementById(`op-tag-${i}`);
+          if (outTag) {
+            const text = pinTags && pinTags.out && pinTags.out[i];
+            if (text) {
+              outTag.textContent = text;
+              outTag.classList.remove('tag-empty');
+            } else {
+              outTag.textContent = '—';
+              outTag.classList.add('tag-empty');
+            }
+          }
 
-      openReferenceDrawer(tab) {
-        const drawer = document.getElementById('reference-drawer');
-        const title = document.getElementById('drawer-title');
-        const content = document.getElementById('drawer-content');
-        drawer.classList.remove('hidden');
-
-        if (tab === 'pinouts') {
-          title.textContent = '74xx TTL IC Pinout & ZIF Socket Mapping Guide (EXL302)';
-          content.innerHTML = Object.values(IC_LIBRARY).map(spec => {
-            const half = spec.pinCount / 2;
-            const vccZif = spec.vccPin <= half ? spec.vccPin : 21 - (spec.vccPin - half);
-            const gndZif = spec.gndPin <= half ? spec.gndPin : 21 - (spec.gndPin - half);
-            return `
-              <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-2.5">
-                <div class="font-bold text-sky-300 mono mb-1">${spec.name}</div>
-                <div class="text-[11px] text-amber-300 mb-1">Power: Pin ${spec.vccPin} (ZIF ${vccZif}) → +5V | Pin ${spec.gndPin} (ZIF ${gndZif}) → GND</div>
-                <div class="grid grid-cols-2 gap-x-2 text-[10px] mono text-slate-300">
-                  ${Object.entries(spec.pinNames).map(([p, nm]) => `<div>Pin ${p}: <span class="text-white">${nm}</span></div>`).join('')}
-                </div>
-              </div>
-            `;
-          }).join('');
-        } else {
-          title.textContent = 'EXL302 Digital Logic Design Lab Manual — Experiment Procedures';
-          content.innerHTML = `
-            <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3">
-              <div class="font-bold text-emerald-300 mb-1">Standard Lab Procedure</div>
-              <ol class="list-decimal list-inside space-y-1 text-[11px]">
-                <li>Select the required 74xx IC from the dropdown under any 20-pin ZIF socket.</li>
-                <li>Connect <strong>VCC</strong> (Pin 14 for 14-pin ICs; Pin 16 for 16-pin ICs) to a red <strong>+5V</strong> terminal.</li>
-                <li>Connect <strong>GND</strong> (Pin 7 for 14-pin ICs; Pin 8 for 16-pin ICs) to a black <strong>GND</strong> terminal.</li>
-                <li>Wire inputs from <strong>I/P0–I/P15</strong> switches and outputs to <strong>O/P0–O/P15</strong> LEDs.</li>
-                <li>Open <strong>Truth Table &amp; Verification</strong> to test every input combination automatically.</li>
-              </ol>
-            </div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3">
-              <div class="font-bold text-amber-300 mb-1">Touch &amp; Desktop Wiring Controls</div>
-              <ul class="list-disc list-inside space-y-1 text-[11px]">
-                <li><strong>Tap-to-Connect:</strong> Tap a source jack, then tap a destination jack.</li>
-                <li><strong>Touch &amp; Drag:</strong> Drag from any jack (with a 32px fingertip offset) and drop onto the target jack.</li>
-                <li><strong>Disconnect Single Wire:</strong> Toggle <strong>✂️ Cut Wire</strong> mode and tap any wire, right-click a wire/jack on desktop, or long-press a jack on touch.</li>
-                <li><strong>Pinch-Zoom / Fit:</strong> Use <strong>Fit / 100% / 135%</strong> or two-finger pinch to zoom on phones.</li>
-              </ul>
-            </div>
-            <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-3">
-              <div class="font-bold text-sky-300 mb-1">EXL302 Syllabus Experiments Included</div>
-              <ul class="list-disc list-inside space-y-1 text-[11px]">
-                <li><strong>Exp 1 &amp; 2:</strong> AND (7408), OR (7432), NOT (7404), NAND (7400), NOR (7402).</li>
-                <li><strong>Exp 3:</strong> 4-Bit Binary ↔ Gray Code Converter using IC 7486 XOR gates.</li>
-                <li><strong>Exp 4:</strong> Half Adder &amp; Full Adder using 7486 + 7408 + 7432.</li>
-                <li><strong>Exp 6, 7 &amp; 8:</strong> 8:1 MUX (74151), SR &amp; JK Flip-Flops (7400, 7476), Decimal-to-BCD Priority Encoder (74147 + 7-Seg).</li>
-              </ul>
-            </div>
-          `;
+          const inTag = document.getElementById(`ip-tag-${i}`);
+          if (inTag) {
+            const text = pinTags && pinTags.in && pinTags.in[i];
+            if (text) {
+              inTag.textContent = text;
+              inTag.classList.remove('tag-empty');
+            } else {
+              inTag.textContent = '—';
+              inTag.classList.add('tag-empty');
+            }
+          }
         }
       }
 
